@@ -1,0 +1,10 @@
+# never commit secrets
+.dev.vars
+.admin-password.txt
+.resend-key.txt
+*.pem
+.env
+# rebuilt on each PC
+node_modules/
+.wrangler/
+__pycache__/

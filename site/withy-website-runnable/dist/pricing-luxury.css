@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Withy Luxury Pricing Section Styling
+   - Uniform button dimensions & alignment across all 3 pricing cards
+   - Luxury Emerald Pine Green & Metallic Gold theme for the center Bundle card
+   ========================================================================== */
+
+:root {
+  --price-btn-w: 142px;
+}
+
+@media (min-width: 961px) and (max-width: 1140px) {
+  :root {
+    --price-btn-w: 118px;
+  }
+}
+
+/* Uniform Card Layout so CTAs align on the exact same baseline */
+.price-row-3 .price-card {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 58px 24px 34px !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.price-row-3 .price-card .price-note {
+  margin-bottom: 14px;
+}
+
+/* Uniform Button Wrapper & Dimensions */
+.price-card .price-cta-wrap {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.price-card .btn {
+  width: var(--price-btn-w);
+  min-width: var(--price-btn-w);
+  max-width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-sizing: border-box;
+  margin-top: auto;
+}
+
+.price-card .price-cta-wrap .btn {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+   Center Featured Bundle Card — Luxury Emerald Pine Green & Metallic Gold
+   ========================================================================== */
+
+.price-card.price-card-bundle {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(232, 189, 114, 0.22) 0%, transparent 56%),
+    radial-gradient(95% 65% at 50% 100%, rgba(47, 115, 88, 0.42) 0%, transparent 66%),
+    linear-gradient(165deg, #1A523E 0%, #0E3426 52%, #061D15 100%) !important;
+  color: #FFF7F0 !important;
+  border: 1.5px solid #E8BD72 !important;
+  padding-top: 72px !important;
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.72),
+    0 0 40px rgba(232, 189, 114, 0.28),
+    inset 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+}
+
+/* Subtle gilded inner border frame */
+.price-card.price-card-bundle::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: calc(var(--r-xl, 24px) - 7px);
+  border: 1px solid rgba(232, 189, 114, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.price-card.price-card-bundle > *:not(.price-top):not(.ribbon) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 961px) {
+  .price-card.price-card-bundle {
+    transform: translateY(-12px);
+    z-index: 3;
+  }
+
+  .price-card.price-card-bundle:hover {
+    transform: translateY(-16px);
+    box-shadow:
+      0 34px 74px rgba(0, 0, 0, 0.8),
+      0 0 54px rgba(232, 189, 114, 0.45),
+      inset 0 1px 0 rgba(255, 244, 212, 0.5) !important;
+  }
+}
+
+/* Top Gold-Rimmed Collector Bundle App Icon */
+.price-card.price-card-bundle .price-top {
+  position: absolute !important;
+  inset-block-start: -46px !important;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(232, 189, 114, 0.52) !important;
+  z-index: 4;
+}
+
+/* Luxury Metallic Gold Ribbon */
+.price-card.price-card-bundle .ribbon {
+  position: absolute !important;
+  inset-block-start: 28px;
+  inset-inline-end: -7px;
+  background: linear-gradient(135deg, #FFF2BD 0%, #E8BD72 48%, #C48B2C 100%) !important;
+  color: #082419 !important;
+  font-weight: 700;
+  border: 1px solid rgba(255, 248, 224, 0.8);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), 0 0 16px rgba(232, 189, 114, 0.45);
+  z-index: 5;
+}
+
+/* Typography inside Luxury Emerald & Gold Card */
+.price-card.price-card-bundle .h3 {
+  color: #FFF7F0 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.price-card.price-card-bundle .price-was {
+  color: rgba(248, 222, 166, 0.68) !important;
+  text-decoration-color: rgba(248, 222, 166, 0.78);
+}
+
+.price-card.price-card-bundle .price {
+  color: #F8D98C !important;
+  text-shadow: 0 2px 20px rgba(232, 189, 114, 0.48);
+}
+
+.price-card.price-card-bundle .price .cur {
+  color: #E8BD72 !important;
+}
+
+.price-card.price-card-bundle .price-note {
+  color: rgba(242, 250, 245, 0.88) !important;
+}
+
+/* Golden Shimmer CTA Button */
+.price-card.price-card-bundle .btn-primary {
+  background: linear-gradient(135deg, #FFF2BD 0%, #E8BD72 48%, #C98E2B 100%) !important;
+  color: #082419 !important;
+  border: 1.5px solid #FFF5D1 !important;
+  font-weight: 700 !important;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.5),
+    0 0 22px rgba(232, 189, 114, 0.5) !important;
+}
+
+.price-card.price-card-bundle .btn-primary:hover {
+  background: linear-gradient(135deg, #FFF7D6 0%, #F2CA80 48%, #D99B35 100%) !important;
+  color: #04160F !important;
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.58),
+    0 0 32px rgba(248, 214, 134, 0.75) !important;
+}
+
+/* USD $ Currency Display Polish */
+.price {
+  direction: ltr;
+  gap: 3px !important;
+}
+.price .cur {
+  font-size: 1.45rem !important;
+  font-weight: 600 !important;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+.price-was {
+  direction: ltr;
+}

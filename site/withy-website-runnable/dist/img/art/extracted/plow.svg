@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="76" viewBox="0 0 184 76">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f04a5e"/><stop offset="0.45" stop-color="#c0142f"/><stop offset="1" stop-color="#76091b"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6e0819"/><stop offset="0.35" stop-color="#b3112b"/><stop offset="0.7" stop-color="#e8324a"/><stop offset="1" stop-color="#ff6a7c"/>
+    </linearGradient>
+    <linearGradient id="bladeFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a0a1c"/><stop offset="0.22" stop-color="#c0142f"/><stop offset="0.55" stop-color="#f0465c"/><stop offset="1" stop-color="#b3112b"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#7c8694"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8f3ff"/><stop offset="1" stop-color="#5d93c4"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e4f5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- chassis, fuel tank, wheel arches -->
+  <rect x="10" y="52" width="110" height="8" rx="2" fill="#262a32"/>
+  <rect x="52" y="54" width="16" height="8" rx="3" fill="#9aa3b0"/>
+  <path d="M22 60 A14 14 0 0 1 50 60 Z" fill="#14171c"/>
+  <path d="M90 60 A14 14 0 0 1 118 60 Z" fill="#14171c"/>
+
+  <!-- dump body -->
+  <path d="M8 30 Q8 25 13 25 L64 25 L67 54 L8 54 Z" fill="url(#red)"/>
+  <path d="M21 27 V52 M34 27 V52 M47 27 V52" stroke="#6e0819" stroke-opacity="0.55" stroke-width="1.6"/>
+  <rect x="8" y="47" width="58" height="1.5" fill="#ffd9a0" fill-opacity="0.75"/>
+  <rect x="6.5" y="40" width="3" height="6" rx="1" fill="#ff2a3d"/>
+  <path d="M7 26 Q9 17 18 19 Q25 13.5 34 17 Q43 12.5 52 17 Q60 15 66 22 L66 26.5 L7 26.5 Z" fill="url(#snow)"/>
+  <path d="M7 26.5 L66 26.5 L66 27.8 Q36 26.2 7 28 Z" fill="#b9cbe2" fill-opacity="0.8"/>
+
+  <!-- cab -->
+  <path d="M69 22 Q69 13 77 13 L89 13 Q94 13 96 18 L100 32 L100 54 L68 54 L68 24 Z" fill="url(#red)"/>
+  <path d="M73 18 L88 18 Q91 18 92 21 L95 32 L73 32 Z" fill="url(#glass)"/>
+  <path d="M77 18 L82 18 L76 32 L73 32 L73 26 Z" fill="#ffffff" fill-opacity="0.35"/>
+  <path d="M71 34 L97 34 L97 53 M71 34 L71 53" stroke="#6e0819" stroke-opacity="0.6" stroke-width="1" fill="none"/>
+  <rect x="90" y="37" width="5" height="1.6" rx="0.8" fill="#e8edf5"/>
+  <path d="M70 14.5 Q72 9.5 78 10.5 Q84 8.5 90 11 Q95 11.5 97 16.5 L70.5 16.5 Z" fill="url(#snow)"/>
+  <rect x="79" y="8" width="6" height="3.5" rx="1.5" fill="#ffb21e"/>
+
+  <!-- hood, grille, headlight, bumper -->
+  <path d="M100 33 L118 33 Q123 33 123.5 38 L124 54 L100 54 Z" fill="url(#red)"/>
+  <path d="M101 33.5 Q110 31 119 33" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1" fill="none"/>
+  <rect x="120" y="38" width="4.5" height="12" rx="1" fill="#dfe5ee"/>
+  <path d="M120.5 40 H124 M120.5 43 H124 M120.5 46 H124" stroke="#8a93a1" stroke-width="0.8"/>
+  <circle cx="119" cy="36.5" r="2.2" fill="#fff4c2"/>
+  <rect x="99" y="47" width="25" height="1.5" fill="#ffd9a0" fill-opacity="0.75"/>
+  <rect x="118" y="52" width="10" height="5" rx="1.2" fill="#2b2f37"/>
+
+  <!-- wreath on the door -->
+  <circle cx="82" cy="42" r="4.6" fill="none" stroke="#1d7a3a" stroke-width="3"/>
+  <circle cx="82" cy="42" r="4.6" fill="none" stroke="#38a85a" stroke-width="1" stroke-dasharray="1.5 2"/>
+  <circle cx="79" cy="39.5" r="0.95" fill="#ff3347"/><circle cx="85.2" cy="40.3" r="0.95" fill="#ff3347"/><circle cx="80.4" cy="45.8" r="0.95" fill="#ff3347"/>
+  <path d="M82 46.2 L79.6 49.5 L81.6 49 L82 50.5 L82.4 49 L84.4 49.5 Z" fill="#e0102a"/>
+
+  <!-- push frame and lift ram -->
+  <path d="M125 51 L137 46 L138 50 L126 55 Z" fill="#30353f"/>
+  <path d="M125 56 L137 60 L136.5 63 L124.5 59 Z" fill="#30353f"/>
+  <path d="M121 37 L135 31" stroke="#9aa3b0" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M121 37 L128 34" stroke="#3a404b" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- THE BLADE: a wide blade set at an angle, its curved face turned toward us (snow rolls off the far end).
+       Near end tall at x 132, far end lower at x 180 (perspective). Candy-cane stripes, steel cutting edge. -->
+  <path d="M131 22 L136 21 L137 71 L132 71 Q128 46 131 22 Z" fill="#5a0614"/>
+  <path d="M136 21 L180 35 Q176.5 53 181 72 L137 71 Q133 46 136 21 Z" fill="url(#bladeFace)" stroke="#5a0614" stroke-width="0.9"/>
+  <path d="M141 24 L149 26.5 L139 44 L137.5 38 Z M155 28.8 L163 31.3 L139.5 68 L138 60 Z M169 33 L177 35.5 L156 71.5 L146 71.3 Z M179.5 50 L180.4 61 L173 71.7 L165 71.6 Z" fill="#ffffff" fill-opacity="0.88"/>
+  <path d="M138 40 Q160 46 179 47" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" fill="none"/>
+  <path d="M135 19 L182 33.5 L180.5 37.5 L136 23.5 Z" fill="#8c0a20"/>
+  <path d="M135 19 L182 33.5" stroke="#ff8a9a" stroke-width="0.8"/>
+  <path d="M137 68 L181 69.5 L181 73.2 L137 72 Z" fill="url(#steel)"/>
+  <!-- marker rods with little lights on both ends of the blade -->
+  <path d="M136 20 L134 4 M180.5 34 L183 17" stroke="#30353f" stroke-width="1.2"/>
+  <circle cx="134" cy="3.6" r="1.9" fill="#ff8a00"/><circle cx="183" cy="16.5" r="1.9" fill="#ff8a00"/>
+
+  <!-- Christmas lights along the dump body -->
+  <path d="M9 25 Q14.5 28 20 25 Q25.5 28 31 25 Q36.5 28 42 25 Q47.5 28 53 25 Q58.5 28 64 25" stroke="#1e2d22" stroke-width="0.7" fill="none"/>
+
+<circle cx="12" cy="20" r="2.2" fill="#ff4d5e"/>
+<circle cx="23" cy="22" r="2.2" fill="#3ddc84"/>
+<circle cx="34" cy="20" r="2.2" fill="#ffd34d"/>
+<circle cx="45" cy="22" r="2.2" fill="#6ec6ff"/>
+<circle cx="56" cy="20" r="2.2" fill="#ff4d5e"/>
+<circle cx="67" cy="22" r="2.2" fill="#3ddc84"/>
+<g transform="translate(25, 48)">
+  <defs>
+    <radialGradient id="hub" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#8a93a1"/>
+    </radialGradient>
+  </defs>
+  <circle cx="11" cy="11" r="10.6" fill="#1b1e24"/>
+  <circle cx="11" cy="11" r="9.2" fill="none" stroke="#2f343d" stroke-width="1.4" stroke-dasharray="2 1.6"/>
+  <circle cx="11" cy="11" r="5.6" fill="url(#hub)"/>
+  <circle cx="11" cy="7.6" r="0.9" fill="#555d6a"/><circle cx="14.2" cy="10" r="0.9" fill="#555d6a"/>
+  <circle cx="13" cy="13.8" r="0.9" fill="#555d6a"/><circle cx="9" cy="13.8" r="0.9" fill="#555d6a"/>
+  <circle cx="7.8" cy="10" r="0.9" fill="#555d6a"/>
+  <circle cx="11" cy="11" r="1.5" fill="#c0142f"/>
+</g>
+<g transform="translate(93, 48)">
+  <defs>
+    <radialGradient id="hub" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#8a93a1"/>
+    </radialGradient>
+  </defs>
+  <circle cx="11" cy="11" r="10.6" fill="#1b1e24"/>
+  <circle cx="11" cy="11" r="9.2" fill="none" stroke="#2f343d" stroke-width="1.4" stroke-dasharray="2 1.6"/>
+  <circle cx="11" cy="11" r="5.6" fill="url(#hub)"/>
+  <circle cx="11" cy="7.6" r="0.9" fill="#555d6a"/><circle cx="14.2" cy="10" r="0.9" fill="#555d6a"/>
+  <circle cx="13" cy="13.8" r="0.9" fill="#555d6a"/><circle cx="9" cy="13.8" r="0.9" fill="#555d6a"/>
+  <circle cx="7.8" cy="10" r="0.9" fill="#555d6a"/>
+  <circle cx="11" cy="11" r="1.5" fill="#c0142f"/>
+</g>
+</svg>

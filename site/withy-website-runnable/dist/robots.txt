@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /download/
+Disallow: /en/checkout/
+
+Sitemap: https://get-withy.app/sitemap.xml

@@ -1,0 +1,45 @@
+# Withy shop: the website (../dist) and the shop server (worker.js) in one Cloudflare Worker.
+name = "withy-shop"
+main = "worker.js"
+
+# The site answers on the domain (and www, which forwards to it).
+routes = [
+  { pattern = "get-withy.app", custom_domain = true },
+  { pattern = "www.get-withy.app", custom_domain = true },
+]
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/", "/ar", "/ar/*", "/api/*", "/admin", "/admin/*", "/download/*", "/unsubscribe"]
+
+# Orders, messages, subscribers. Create once:  npx wrangler kv namespace create SHOP   (paste the id here)
+[[kv_namespaces]]
+binding = "SHOP"
+id = "bee2fb2386634c57bd5adf1126a2267c"
+
+# Receipts (receipts/...) and the programs (downloads/Withy.exe, downloads/Snowbuddy.exe, downloads/WithyPro.exe).
+# Create once:  npx wrangler r2 bucket create withy-files
+# File storage (programs and InstaPay receipts).
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "withy-files"
+
+[vars]
+# InstaPay stays closed until the real address, link and QR are in ../dist/withy-config.js (instapay.ready = true too).
+INSTAPAY_ON = "true"
+# The apps' public key (same as LicenceStore.cs PublicKey).
+PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbXwv7wAU/8V2wNr2GZvFv0vZyzQAEDg0N9Zwir6IW+YtZzTQFJRVrEhczwxs/mXH3cZUJgYgDlCMvKtjf/dEAQ=="
+SITE_URL = "https://get-withy.app"
+FROM_EMAIL = "Withy <hello@get-withy.app>"   # sender (the domain must be verified in Resend)
+SELLER_EMAIL = "gerges3x@gmail.com"
+SUPPORT_EMAIL = "support@get-withy.app"     # support messages; forward it to your inbox with Cloudflare Email Routing
+
+# Secrets (never in this file):  npx wrangler secret put NAME
+#   PRIVATE_KEY           the whole withy-licence-private.pem (makes the keys)
+#   ADMIN_TOKEN           a long password: it opens /admin
+#   RESEND_API_KEY        from resend.com (sends the emails)
+#   POLAR_WEBHOOK_SECRET  from Polar > Settings > Webhooks (card payments)
+#   POLAR_PRODUCTS        {"<polar product id>":"christmas-edition","<id>":"companion","<id>":"bundle"}
