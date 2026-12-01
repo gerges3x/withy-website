@@ -23,14 +23,15 @@
 
 - **Seller:** Gerges Magdy, Egypt. Notification email: `gerges3x@gmail.com`.
 - **One licence key works on 2 computers.** Pay once, no subscription, **no free trial**.
-- **The apps themselves live elsewhere:** `D:\Ai\Withy-v2-2026-11-30` on the original PC, with its own git repo. **The owner edits the apps himself.** Do not change app code unless he asks.
+- **The apps** are in the sibling folder `../2-Apps` (copy of `D:\Ai\Withy-v2-2026-11-30`; `2-Apps/Source` has its own git repo). **The owner edits the apps himself.** Do not change app code unless he asks.
+- **Everything together** lives in `D:\Ai\WITHY-ALL-IN-ONE` (1-Website, 2-Apps, 3-Keys + START-HERE.md). Secret keys go in `../3-Keys`, never in this repo.
 
 ---
 
 ## 2. What is in this folder
 
 ```
-Withy-Final/
+1-Website/   (this repo)
 ├─ PROJECT-NOTES.md          ← this file
 ├─ site/withy-website-runnable/
 │   ├─ dist/                 ← THE WEBSITE (built files; this is what goes live)
