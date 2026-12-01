@@ -3,6 +3,11 @@
 > **For Claude (or anyone) picking this up:** read this file first, then `site/withy-website-runnable/shop/README.md`
 > and `shop/UPDATES.md`. Everything below is true as of **2 December 2026**.
 > The owner speaks Egyptian Arabic; answer in Arabic, keep code and commands in English.
+>
+> **Code:** private GitHub repo https://github.com/gerges3x/withy-website (branch `main`).
+> On a new PC: `git clone https://github.com/gerges3x/withy-website.git`, then follow section 3.
+> **After every change:** publish (`npx.cmd wrangler deploy`), then `git add -A`, `git commit -m "..."`, `git push`,
+> so the next PC/Claude account starts from the latest version. Always `git pull` before starting work.
 
 ---
 
