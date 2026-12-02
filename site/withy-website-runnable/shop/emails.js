@@ -25,15 +25,11 @@ const button = (href, label) => `<table role="presentation" cellspacing="0" cell
 <td align="center" bgcolor="${C.berry}" style="border-radius:999px;box-shadow:0 6px 16px rgba(143,24,52,.25)">
 <a href="${esc(href)}" style="display:inline-block;padding:15px 34px;font:600 16px ${SANS};color:${C.cream};text-decoration:none;border-radius:999px">${label}</a></td></tr></table>`;
 const ghost = (href, label) => `<a href="${esc(href)}" style="display:inline-block;padding:10px 22px;border:1.5px solid ${C.berry};border-radius:999px;font:600 14px ${SANS};color:${C.berry};text-decoration:none">${label}</a>`;
-/** The key, easy to select (one tap selects all of it where the mail app allows), and a Copy button: email apps can't
- * run a real copy button, so it opens the key on the site, where one press copies it. */
-const keyBox = (key, keyUrl) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:6px 0 4px"><tr><td style="padding:18px 18px 16px;border-radius:14px;background:${C.wine};border:1px solid ${C.gold}">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
-<td style="font:600 11px ${SANS};letter-spacing:.14em;text-transform:uppercase;color:${C.gold}">🔑 Your licence key</td>
-${keyUrl ? `<td align="right"><a href="${esc(keyUrl)}" style="display:inline-block;padding:7px 16px;border-radius:999px;background:${C.gold};font:700 13px ${SANS};color:${C.wine};text-decoration:none">Copy key</a></td>` : ''}
-</tr></table>
-<div style="margin-top:10px;padding:12px 14px;border-radius:10px;background:#1b0a10;font:600 14px/1.55 Consolas,'Courier New',monospace;color:${C.goldLight};word-break:break-all;-webkit-user-select:all;user-select:all">${esc(key)}</div>
-<div style="margin-top:8px;font:12px/1.5 ${SANS};color:#c9a9b2">Press <b style="color:${C.goldLight}">Copy key</b>, or select the whole key and copy it.</div></td></tr></table>`;
+/** The key on its own line, selectable in one go (double-click on a computer, press and hold on a phone). */
+const keyBox = (key) => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:6px 0 4px"><tr><td style="padding:16px 18px;border-radius:14px;background:${C.wine};border:1px solid ${C.gold}">
+<div style="font:600 11px ${SANS};letter-spacing:.14em;text-transform:uppercase;color:${C.gold};margin-bottom:8px">Your licence key</div>
+<div style="font:600 14px/1.55 Consolas,'Courier New',monospace;color:${C.goldLight};word-break:break-all;-webkit-user-select:all;user-select:all">${esc(key)}</div>
+<div style="margin-top:8px;font:12px/1.5 ${SANS};color:#c9a9b2">Double-click the key (or press and hold on a phone) to select it, then copy.</div></td></tr></table>`;
 const orderLine = (id) => `<p style="margin:18px 0 0;font:12px ${SANS};color:${C.muted};text-align:center">Order ${esc(id)}</p>`;
 const divider = `<tr><td style="padding:0 32px"><div style="height:1px;background:${C.line};line-height:1px;font-size:0">&nbsp;</div></td></tr>`;
 
@@ -73,7 +69,7 @@ function frame({ preheader, title, body, site, extras = '' }) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${C.night}" style="background:${C.night}"><tr><td align="center" style="padding:28px 12px 36px">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px">
-<tr><td align="center" style="padding:0 0 18px"><a href="${s}/en/"><img src="${s}/img/email/snow-header.gif" width="600" height="190" alt="Withy" style="display:block;border:0;width:100%;max-width:600px;height:auto;border-radius:18px"></a></td></tr>
+<tr><td align="center" style="padding:6px 0 22px"><a href="${s}/en/"><img src="${s}/img/email/logo.png" width="150" height="58" alt="Withy" style="display:block;border:0"></a></td></tr>
 <tr><td style="background:${C.cream};border-radius:22px;border-top:4px solid ${C.gold};overflow:hidden">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
 <tr><td style="padding:34px 32px 26px">${h1(title)}${body}</td></tr>
@@ -98,7 +94,7 @@ export function keyEmail(o, site) {
   const body = [
     p(`Hi ${first(o.name)}, thank you for bringing Withy home. Everything you need is right here.`, 'margin-top:8px'),
     product(o, site, 'Yours to keep · works on 2 computers'),
-    keyBox(o.key, o.keyUrl),
+    keyBox(o.key),
     button(o.downloadUrl, `Download ${esc(o.title)}`),
     `<div style="margin-top:22px;font:600 13px ${SANS};letter-spacing:.12em;text-transform:uppercase;color:${C.berry}">Getting started</div>`,
     steps([
@@ -110,7 +106,7 @@ export function keyEmail(o, site) {
     orderLine(o.id),
   ].join('');
   const html = frame({ preheader: `Your key and download for ${o.title} are inside.`, title: 'Your Withy is ready ✨', body, site, extras: divider + review(site, o.id) + divider + help(site) });
-  const text = `Hi ${o.name},\n\nThank you for bringing ${o.title} home.\n\nYour licence key:\n${o.key}\n${o.keyUrl ? `(copy it here: ${o.keyUrl})\n` : ''}\nDownload: ${o.downloadUrl}\n\n1. Open the file you downloaded.\n2. Paste your key when Withy asks for it.\n3. Enjoy. Your key works on 2 computers.\nIf Windows warns you the first time: More info > Run anyway.\n\nEnjoying Withy? Write a review: ${site}/en/review/?order=${o.id}\nNeed a hand? Just reply to this email.\nOrder ${o.id}${footText(site)}`;
+  const text = `Hi ${o.name},\n\nThank you for bringing ${o.title} home.\n\nYour licence key:\n${o.key}\n\nDownload: ${o.downloadUrl}\n\n1. Open the file you downloaded.\n2. Paste your key when Withy asks for it.\n3. Enjoy. Your key works on 2 computers.\nIf Windows warns you the first time: More info > Run anyway.\n\nEnjoying Withy? Write a review: ${site}/en/review/?order=${o.id}\nNeed a hand? Just reply to this email.\nOrder ${o.id}${footText(site)}`;
   return { subject: `Your Withy key: ${o.title}`, html, text };
 }
 
