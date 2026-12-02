@@ -12,6 +12,7 @@
 //   GET  /api/updates/<product>/download            the newest program; needs header "Authorization: Licence <key>"
 //   GET  /api/releases      every product's release notes (the What's new page)
 //   GET  /unsubscribe?e=&t= stops offer emails
+//   POST /api/licence/activate | deactivate | check   the apps' activation (2 computers per key): see licence.js
 // Admin (you)
 //   GET  /admin             sign in with ADMIN_TOKEN, then: InstaPay transfers, orders, messages, subscribers, updates, make a key
 //   /admin/api/*            the admin page's data (cookie session + X-Withy header)
@@ -22,6 +23,8 @@
 
 import * as mail from './emails.js';
 import { ADMIN_HTML } from './admin.js';
+// Licence keys (one per product, Pro opens all three) and activation, 2 computers per key: exactly what the apps check.
+import { handleLicence, makeKey as makeLicenceKey, verifyKey as verifyLicenceKey, ownerText, opens, SHOP_PRODUCT } from './licence.js';
 
 // The prices that count (the site shows a copy in dist/withy-config.js).
 const PRODUCTS = {
@@ -44,7 +47,6 @@ const site = (env) => (env.SITE_URL || 'http://localhost:8787').replace(/\/$/, '
 /* ───── bytes ───── */
 const b64url = (b) => { let s = ''; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); };
 const fromB64url = (s) => { const t = s.replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(t + '='.repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0)); };
-const pemBytes = (pem) => Uint8Array.from(atob(String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), (c) => c.charCodeAt(0));
 async function hmac(secret, text) {
   const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64url(await crypto.subtle.sign('HMAC', k, enc.encode(text)));
@@ -55,15 +57,8 @@ function same(a, b) { // constant-time compare
   return d === 0;
 }
 
-/* ───── licence keys: exactly the app's format (Core/Licensing/Licence.cs) ───── */
-let signKey;
-async function makeKey(env, owner) {
-  signKey ??= await crypto.subtle.importKey('pkcs8', pemBytes(env.PRIVATE_KEY), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  const day = new Date().toISOString().slice(0, 10);
-  const payload = enc.encode(`1|${clean(owner, 160)}|${day}`);
-  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signKey, payload);
-  return 'WITHY-' + b64url(payload) + '.' + b64url(sig);
-}
+/* ───── licence keys: made by licence.js (format 2|product|owner|date, the apps' Core/Licensing/Licence.cs) ───── */
+const makeKey = (env, product, owner) => makeLicenceKey(env, product, owner);
 
 /* ───── storage ───── */
 const getJ = async (env, k) => JSON.parse((await env.SHOP.get(k)) || 'null');
@@ -112,7 +107,7 @@ async function downloadToken(env, o) {
 async function fulfil(env, o) {
   // No signing key on the server yet: the buyer gets the download now and the key later
   // (press "Send the key email" on the order once PRIVATE_KEY is set).
-  if (!o.key && env.PRIVATE_KEY) o.key = await makeKey(env, `${o.name} (${o.email})`); // same owner text as the Licence Maker
+  if (!o.key && env.PRIVATE_KEY) o.key = await makeKey(env, o.product, ownerText(o.name, o.email)); // same owner text as the Licence Maker
   o.keyPending = !o.key;
   o.status = 'paid';
   o.paidAt ||= new Date().toISOString();
@@ -235,18 +230,9 @@ async function thanks(url, env, req) {
 
 /* ───── updates: what's new, and the newest program for keys that are valid ───── */
 let pubKey;
-async function keyOwner(env, key) { // the same check as the app: a real WITHY- key signed by the seller
-  const k = String(key || '').replace(/\s+/g, '');
-  if (!/^WITHY-/i.test(k) || !env.PUBLIC_KEY) return null;
-  const dot = k.indexOf('.', 6);
-  if (dot < 0) return null;
-  try {
-    pubKey ??= await crypto.subtle.importKey('spki', Uint8Array.from(atob(env.PUBLIC_KEY), (c) => c.charCodeAt(0)), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-    const payload = fromB64url(k.slice(6, dot));
-    if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, fromB64url(k.slice(dot + 1)), payload))) return null;
-    const parts = new TextDecoder().decode(payload).split('|');
-    return parts[1] || null;
-  } catch { return null; }
+async function keyOwner(env, key, product) { // the same check as the app: a real key, and one that opens this product
+  const info = await verifyLicenceKey(env, key);
+  return info && (!product || opens(info.product, SHOP_PRODUCT[product] || product)) ? info.owner : null;
 }
 const cmpVer = (a, b) => {
   const x = String(a).split('.').map((n) => parseInt(n, 10) || 0), y = String(b).split('.').map((n) => parseInt(n, 10) || 0);
@@ -271,7 +257,7 @@ async function updateDownload(product, req, url, env) {
   if (!PRODUCTS[product]) return json({ ok: false, error: 'product' }, 404);
   if (await limited(env, req, 'upd', 30)) return json({ ok: false, error: 'rate' }, 429);
   const key = (req.headers.get('authorization') || '').replace(/^Licence\s+/i, '') || url.searchParams.get('key');
-  if (!(await keyOwner(env, key))) return json({ ok: false, error: 'licence' }, 403);
+  if (!(await keyOwner(env, key, product))) return json({ ok: false, error: 'licence' }, 403);
   const file = PRODUCTS[product].file, obj = await env.FILES.get(`downloads/${file}`);
   if (!obj) return json({ ok: false, error: 'not-uploaded' }, 503);
   return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${file}"`, 'content-length': String(obj.size), 'cache-control': 'private, no-store' } });
@@ -388,7 +374,7 @@ async function admin(req, env, url) {
       const o = { id: orderId(), sort: rev(), method: 'manual', product, title: PRODUCTS[product].title, amount: 0, currency: '', name: name || email, email, created: new Date().toISOString() };
       return json({ ok: true, order: await fulfil(env, o) });
     }
-    return json({ ok: true, key: await makeKey(env, name && email ? `${name} (${email})` : name || email) });
+    return json({ ok: true, key: await makeKey(env, product, ownerText(name, email)) });
   }
   return json({ ok: false, error: 'not-found' }, 404);
 }
@@ -410,6 +396,8 @@ export default {
     // The Arabic pages are not updated yet: send visitors to the English page until they are.
     if (p === '/ar' || p.startsWith('/ar/')) return Response.redirect(`${url.origin}/en${p.slice(3) || '/'}${url.search}`, 302);
     try {
+      const lic = await handleLicence(req, env);   // /api/licence/*
+      if (lic) return lic;
       if (p.startsWith('/admin')) return await admin(req, env, url);
       if (p.startsWith('/download/')) return await download(p.slice(10), env);
       if (p === '/unsubscribe') return await unsubscribe(url, env);

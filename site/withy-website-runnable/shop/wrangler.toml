@@ -31,7 +31,7 @@ bucket_name = "withy-files"
 # InstaPay stays closed until the real address, link and QR are in ../dist/withy-config.js (instapay.ready = true too).
 INSTAPAY_ON = "true"
 # The apps' public key (same as LicenceStore.cs PublicKey).
-PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbXwv7wAU/8V2wNr2GZvFv0vZyzQAEDg0N9Zwir6IW+YtZzTQFJRVrEhczwxs/mXH3cZUJgYgDlCMvKtjf/dEAQ=="
+PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElmMWNkqdZG4SPqQz0isP9bxiz8gC6SjN9r4TjiflwRGQUFkcDawW93E0E+5CGEnoK4KZsbrQTtAeF0HSJ3B7Lw=="
 SITE_URL = "https://get-withy.app"
 FROM_EMAIL = "Withy <hello@get-withy.app>"   # sender (the domain must be verified in Resend)
 SELLER_EMAIL = "gerges3x@gmail.com"
