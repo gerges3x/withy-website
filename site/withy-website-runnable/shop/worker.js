@@ -104,6 +104,51 @@ async function downloadToken(env, o) {
   const body = `${o.id}|${o.product}|${Date.now() + DOWNLOAD_DAYS * 864e5}`;
   return b64url(enc.encode(body)) + '.' + (await hmac(env.ADMIN_TOKEN + '|dl', body));
 }
+/** A link to the "your key" page (the copy button). The secret part sits after # so it never reaches any log. */
+async function keyLink(env, o) {
+  return `${site(env)}/key#${b64url(enc.encode(o.id))}.${await hmac(env.ADMIN_TOKEN + '|key', o.id)}`;
+}
+// POST /api/key {t}: the key of a paid order, for the page /key (t = what follows # in the email's link).
+async function keyLookup(req, env) {
+  if (await limited(env, req, 'key', 60)) return json({ ok: false, error: 'rate' }, 429);
+  const b = await req.json().catch(() => ({}));
+  const [idPart, sig] = String(b.t || '').split('.');
+  let id = '';
+  try { id = new TextDecoder().decode(fromB64url(idPart || '')); } catch {}
+  if (!id || !same(sig || '', await hmac(env.ADMIN_TOKEN + '|key', id))) return json({ ok: false, error: 'link' }, 403);
+  const o = await getJ(env, `order:${id}`);
+  if (!o || o.status !== 'paid' || o.revoked || !o.key) return json({ ok: false, error: 'order' }, 404);
+  return json({ ok: true, key: o.key, title: o.title, order: o.id });
+}
+const KEY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Your Withy key</title><link rel="icon" href="/brand/favicon.svg">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(700px 360px at 50% 0%,rgba(232,189,114,.16),transparent 70%),#1b0a10;color:#FFF7F0;font:16px/1.6 'Segoe UI',Helvetica,Arial,sans-serif;padding:24px;box-sizing:border-box}
+.card{width:min(560px,100%);background:#FFF7F0;color:#3a2a30;border-radius:22px;border-top:4px solid #E8BD72;padding:30px 28px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+h1{margin:0 0 4px;font:600 26px/1.25 Georgia,serif;color:#8F1834}.sub{margin:0 0 18px;color:#7a6168;font-size:14px}
+.key{background:#2A0D16;border:1px solid #E8BD72;border-radius:14px;padding:16px 18px;font:600 14px/1.55 Consolas,'Courier New',monospace;color:#F7E2B5;word-break:break-all;text-align:left;user-select:all}
+button{margin-top:18px;border:0;border-radius:999px;background:#8F1834;color:#FFF7F0;font:600 16px 'Segoe UI',Arial,sans-serif;padding:14px 34px;cursor:pointer;box-shadow:0 6px 16px rgba(143,24,52,.3)}
+button.done{background:#2F6B55}.small{margin:16px 0 0;font-size:13px;color:#7a6168}a{color:#8F1834}
+.logo{display:block;margin:0 auto 18px;width:150px}
+</style></head><body><main>
+<img class="logo" src="/img/email/logo.png" alt="Withy">
+<div class="card"><h1>Your licence key</h1><p class="sub" id="sub">Checking your link…</p>
+<div class="key" id="key" hidden></div>
+<button id="copy" hidden>Copy key</button>
+<p class="small">Open the app, paste the key and press <b>Activate</b>. It works on 2 of your computers.<br>Need a hand? <a href="/en/contact/">Contact support</a></p></div></main>
+<script>
+const t = location.hash.slice(1), sub = document.getElementById('sub'), box = document.getElementById('key'), btn = document.getElementById('copy');
+fetch('/api/key', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t }) })
+  .then(r => r.json()).then(r => {
+    if (!r.ok) { sub.textContent = 'This link is not valid any more. Your key is also in the email, or write to us.'; return; }
+    sub.textContent = r.title + ' · order ' + r.order; box.textContent = r.key; box.hidden = false; btn.hidden = false;
+  }).catch(() => { sub.textContent = 'Could not load your key. Check your connection and refresh.'; });
+btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(box.textContent); }
+  catch { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+  btn.textContent = 'Copied ✓'; btn.classList.add('done'); setTimeout(() => { btn.textContent = 'Copy key'; btn.classList.remove('done'); }, 2500);
+};
+</script></body></html>`;
 async function fulfil(env, o) {
   // No signing key on the server yet: the buyer gets the download now and the key later
   // (press "Send the key email" on the order once PRIVATE_KEY is set).
@@ -112,6 +157,7 @@ async function fulfil(env, o) {
   o.status = 'paid';
   o.paidAt ||= new Date().toISOString();
   o.downloadUrl = `${site(env)}/download/${await downloadToken(env, o)}`;
+  if (o.key) o.keyUrl = await keyLink(env, o);
   const m = o.key ? mail.keyEmail(o, site(env)) : mail.downloadFirstEmail(o, site(env));
   o.mailed = await send(env, o.email, m, env.SUPPORT_EMAIL ? { reply_to: env.SUPPORT_EMAIL } : {});
   await saveOrder(env, o);
@@ -401,6 +447,8 @@ export default {
       if (p.startsWith('/admin')) return await admin(req, env, url);
       if (p.startsWith('/download/')) return await download(p.slice(10), env);
       if (p === '/unsubscribe') return await unsubscribe(url, env);
+      if (p === '/key') return page(KEY_PAGE, 200, { 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' });
+      if (p === '/api/key' && req.method === 'POST') return await keyLookup(req, env);
       if (p === '/api/geo') return json({ ok: true, country: req.cf?.country || req.headers.get('cf-ipcountry') || '' }); // the visitor's country, from Cloudflare
       if (p === '/api/thanks') return await thanks(url, env, req);
       if (p === '/api/releases') return await releaseFeed(env);
