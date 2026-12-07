@@ -1,5 +1,5 @@
 /* Withy checkout: pick a product and your country; Egypt can pay with InstaPay (send, then upload the receipt),
- * everyone can pay by card once the card checkout is connected (window.WITHY_CONFIG.cardCheckout).
+ * everyone can pay by card through Paymob. After paying, the buyer lands on their order page (/en/thanks/).
  */
 (() => {
   'use strict';
@@ -11,6 +11,7 @@
   const countrySel = $('[data-co-country]'), methodsWrap = $('[data-co-methods-wrap]'), methodsBox = $('[data-co-methods]');
   const errBox = $('[data-co-error]'), goBtn = $('[data-co-go]');
   const state = { product: 'christmas-edition', country: '', method: '' };
+  const card = { ready: false, usd: false }; // from the server (/api/card/status)
 
   /* ───── countries (names from the browser, Egypt first) ───── */
   const CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
@@ -33,7 +34,7 @@
 
   /* ───── money ───── */
   const egypt = () => state.country === 'EG';
-  const useEgp = () => egypt() && state.method === 'instapay';
+  const useEgp = () => egypt() || (state.method === 'card' && card.ready && !card.usd); // card abroad is in USD when the shop has a USD account
   const fmt = (v, egp) => (egp ? `EGP ${Math.round(v).toLocaleString('en-US')}` : `$${v.toFixed(2)}`);
   function summary() {
     const p = C.products[state.product], egp = useEgp();
@@ -56,7 +57,7 @@
   function methods() {
     const m = [];
     if (egypt()) m.push({ id: 'instapay', title: 'InstaPay', sub: 'Pay in EGP from any Egyptian bank app', logo: '<img class="co-ip-logo" src="/img/pay/instapay-logo.png" alt="" width="54" height="35">', ready: !!C.instapay.ready });
-    m.push({ id: 'card', title: 'Card', sub: egypt() ? 'Visa or Mastercard, in USD' : 'Visa, Mastercard and more', logo: ICON_CARD, ready: Object.keys(C.cardCheckout || {}).length > 0 });
+    m.push({ id: 'card', title: 'Card', sub: egypt() ? 'Visa, Mastercard or Meeza · in EGP · by Paymob' : card.usd ? 'Visa or Mastercard · in USD · by Paymob' : 'Visa or Mastercard · charged in EGP · by Paymob', logo: ICON_CARD, ready: card.ready });
     return m;
   }
   function renderMethods() {
@@ -94,10 +95,24 @@
       fetch(`${C.api}/subscribe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: val('email'), name: val('name'), country: state.country, source: 'checkout' }) }).catch(() => {});
     }
     if (state.method === 'instapay') return openInstapay();
-    const link = C.cardCheckout && C.cardCheckout[state.product];
-    if (link) { location.href = `${link}${link.includes('?') ? '&' : '?'}customer_email=${encodeURIComponent(val('email'))}&customer_name=${encodeURIComponent(val('name'))}`; return; }
-    err(egypt() ? 'Card payment opens very soon. You can pay with InstaPay now.' : 'Card payment opens very soon. Please check back in a few days.');
+    payByCard();
   });
+
+  /* ───── card: the server makes the order, then we go to Paymob's secure page ───── */
+  async function payByCard() {
+    if (!card.ready) { err(egypt() ? 'Card payment opens very soon. You can pay with InstaPay now.' : 'Card payment opens very soon. Please check back in a few days.'); return; }
+    goBtn.disabled = true; goBtn.innerHTML = '<span class="co-busy" aria-hidden="true"></span> Opening the secure payment page…';
+    try {
+      const r = await fetch(`${C.api}/card/start`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        product: state.product, country: state.country, name: val('name'), email: val('email'), offers: form.elements.offers?.checked ? 'yes' : '', website: form.elements.website?.value || '' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok || !j.url) throw new Error(j.error || `HTTP ${r.status}`);
+      location.href = j.url;
+    } catch (x) {
+      err(/rate/.test(String(x)) ? 'Too many tries. Please wait a little and try again.' : `${x.message}. If it keeps happening, email ${C.supportEmail}.`);
+      goBtn.disabled = false; renderMethods();
+    }
+  }
 
   /* ───── InstaPay: send, then upload the receipt ───── */
   function openInstapay() {
@@ -148,6 +163,7 @@
       const r = await fetch(`${C.api}/instapay`, { method: 'POST', body: fd });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      if (j.page) { location.href = j.page; return; } // the order page: download now, serial after the check
       $('[data-done-email]').textContent = val('email');
       $('[data-done-order]').textContent = j.order;
       $('[data-done-hours]').textContent = C.instapay.hours;
@@ -161,6 +177,7 @@
   });
 
   renderMethods();
+  fetch(`${C.api}/card/status`).then((r) => r.json()).then((j) => { card.ready = !!j.card; card.usd = !!j.usd; renderMethods(); }).catch(() => {});
 
   // The server knows the country from the connection (Cloudflare). It wins over the guess, never over the buyer's own choice.
   if (!saved) {

@@ -1,5 +1,5 @@
 /* Withy shop settings: the one file to edit when payment details change.
- * TODO before launch: the EGP prices, the InstaPay address/link/QR, the support email and the card checkout links.
+ * Prices, InstaPay details and the support email. Card payments (Paymob) are switched on from the server.
  */
 window.WITHY_CONFIG = {
   // The shop server (shop/worker.js). On the live site the server and the pages share one address, so '/api' is right.
@@ -24,7 +24,5 @@ window.WITHY_CONFIG = {
     hours: 'a few hours', // how long a check usually takes
   },
 
-  // Card payments (Polar or Paddle). Empty until the account is ready: the site then says card payment opens soon.
-  // e.g. { 'christmas-edition': 'https://buy.polar.sh/polar_cl_...', companion: '...', bundle: '...' }
-  cardCheckout: {},
+  // Card payments go through Paymob. The server says whether they are open (/api/card/status): set the Paymob keys there.
 };

@@ -16,7 +16,7 @@ main{max-width:1100px;margin:0 auto;padding:22px}
 .row{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--wine);border:1px solid var(--line);cursor:pointer}
 .row:hover{border-color:var(--gold)}.row small{color:var(--muted)}
 .pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;text-transform:capitalize}
-.pending{background:rgba(232,189,114,.2);color:var(--gold2)}.paid{background:rgba(47,107,85,.35);color:#bff0d6}.rejected{background:rgba(213,45,69,.28);color:#ffc4cc}
+.pending{background:rgba(232,189,114,.2);color:var(--gold2)}.paid{background:rgba(47,107,85,.35);color:#bff0d6}.rejected{background:rgba(213,45,69,.28);color:#ffc4cc}.awaiting{background:rgba(255,255,255,.08);color:#c9a9b2}.failed{background:rgba(213,45,69,.18);color:#ffc4cc}
 .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px;border-radius:16px;background:var(--wine);border:1px solid var(--gold);margin:4px 0 8px}
 @media(max-width:760px){.detail{grid-template-columns:1fr}.row{grid-template-columns:1fr auto}.row .when{display:none}}
 .detail img,.detail iframe{width:100%;max-height:520px;object-fit:contain;border-radius:10px;background:#fff;border:0;min-height:200px}

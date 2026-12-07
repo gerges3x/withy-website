@@ -1,5 +1,5 @@
 /* Two small pages:
- *  /en/thanks/   after a card payment: waits for the key, shows it, and starts the download by itself.
+ *  /en/thanks/   the order page: waits for the payment, shows the serial and the Windows/Mac downloads.
  *  /en/updates/  What's new: every product's release notes, from the shop server.
  */
 (() => {
@@ -7,41 +7,72 @@
   const C = window.WITHY_CONFIG || { api: '/api' };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-  /* ───── thank you ───── */
-  const thx = document.querySelector('[data-thx]');
-  if (thx) {
-    const $ = (s) => thx.querySelector(s);
-    const show = (which) => ['wait', 'ready', 'late'].forEach((w) => { $(`[data-thx-${w}]`).hidden = w !== which; });
-    const q = new URLSearchParams(location.search), checkout = q.get('checkout_id') || q.get('checkout') || '';
-    let tries = 0;
-    const done = (o) => {
-      $('[data-thx-title]').textContent = o.title;
-      $('[data-thx-key]').textContent = o.key;
-      $('[data-thx-email]').textContent = o.email;
-      $('[data-thx-order]').textContent = o.order;
-      const dl = $('[data-thx-dl]');
-      dl.href = o.downloadUrl;
-      show('ready');
-      // start the download once (not again on a refresh)
-      const flag = `withy-dl-${o.order}`;
-      let started = false;
-      try { started = sessionStorage.getItem(flag) === '1'; sessionStorage.setItem(flag, '1'); } catch (_) {}
-      if (!started) setTimeout(() => { const f = document.createElement('iframe'); f.hidden = true; f.src = o.downloadUrl; document.body.appendChild(f); }, 1200);
-      else $('[data-thx-auto]').textContent = 'Press Download to get it again.';
+  /* ───── the order page (/en/thanks/?order=<id>&t=<token>): serial + downloads ───── */
+  const ord = document.querySelector('[data-ord]');
+  if (ord) {
+    const $ = (s) => ord.querySelector(s);
+    const q = new URLSearchParams(location.search), id = q.get('order') || '', tok = q.get('t') || '';
+    const show = (w) => ['loading', 'main', 'problem'].forEach((x) => { $(`[data-ord-${x}]`).hidden = x !== w; });
+    let tries = 0, last = '', timer = 0;
+    const problem = (title, text, acts) => {
+      $('[data-ord-ptitle]').textContent = title; $('[data-ord-ptext]').textContent = text;
+      $('[data-ord-pacts]').innerHTML = acts.map(([href, label, main]) => `<a class="btn ${main ? 'btn-primary' : 'btn-secondary'}" href="${esc(href)}">${esc(label)}</a>`).join('');
+      show('problem');
     };
-    const poll = async () => {
-      tries++;
+    const contact = ['/en/contact/', 'Contact support', false];
+    function progress(step) { ord.querySelectorAll('[data-ord-progress] li').forEach((li, i) => { li.classList.toggle('done', i < step); li.classList.toggle('now', i === step); }); }
+
+    function render(j) {
+      if (j.status === 'awaiting') { // card: the bank is still answering
+        show('loading'); progress(tries > 2 ? 1 : 0);
+        if (++tries > 60) return problem('Still waiting for the bank', 'This is taking longer than usual. If you were charged, your serial reaches your email as soon as the bank confirms. You can also refresh this page in a minute.', [[location.href, 'Refresh', true], contact]);
+        timer = setTimeout(load, 2000); return;
+      }
+      if (j.status === 'failed') return problem('The payment didn’t go through', 'Your card was not charged. You can try again, with the same card or another one.', [[`/en/checkout/?product=${encodeURIComponent(j.product)}`, 'Try again', true], contact]);
+      if (j.status === 'rejected') return problem('We couldn’t confirm your transfer', (j.reason ? `${j.reason}. ` : '') + 'Reply to our email with a clearer screenshot or the transfer reference, and we will sort it out quickly.', [contact, ['/en/', 'Back to Withy', false]]);
+      if (j.status !== 'paid' && j.status !== 'pending') return problem('We couldn’t find this order', 'Please use the link from your email, or write to us with your order number.', [contact]);
+
+      const paid = j.status === 'paid' && j.key;
+      $('[data-ord-icon]').src = `/img/icons/${j.icon || 'christmas-edition'}.png`;
+      $('[data-ord-chip]').textContent = `Order ${j.id}` + (paid ? ' · Paid' : j.method === 'instapay' ? ' · Checking your transfer' : '');
+      $('[data-ord-title]').textContent = paid ? `Thank you${j.name ? `, ${j.name}` : ''}!` : 'We got your receipt';
+      $('[data-ord-sub]').innerHTML = paid ? `<b>${esc(j.title)}</b> is yours. Here is your serial and your download.` : `<b>${esc(j.title)}</b> · we’re checking your InstaPay transfer now.`;
+      $('[data-ord-hours]').textContent = j.hours || 'a few hours';
+      const wasWaiting = !$('[data-ord-keywait]').hidden;
+      $('[data-ord-key]').hidden = !paid; $('[data-ord-keywait]').hidden = !!paid;
+      if (paid) {
+        $('[data-ord-keytext]').textContent = j.key;
+        if (wasWaiting && last === 'pending') { $('[data-ord-key]').classList.add('ord-reveal'); $('[data-ord-title]').textContent = 'Your transfer is confirmed!'; }
+      }
+      const d = j.downloads || {}, win = $('[data-ord-win]'), mac = $('[data-ord-mac]');
+      win.href = d.win || '#'; win.classList.toggle('off', !d.win);
+      mac.href = d.mac || '#'; mac.classList.toggle('off', !d.mac);
+      $('[data-ord-mac-sub]').textContent = d.mac ? 'macOS' : 'Coming soon';
+      $('[data-ord-fine]').innerHTML = `We ${paid ? 'emailed your serial and download link' : 'will email your serial'} to <b>${esc(j.email)}</b>. Keep this page’s link: it always shows your order.`;
+      show('main');
+      last = j.status;
+      if (!paid) timer = setTimeout(load, 15000); // InstaPay: the serial appears by itself once the transfer is approved
+    }
+    async function load() {
+      clearTimeout(timer);
       try {
-        const r = await fetch(`${C.api}/thanks?checkout=${encodeURIComponent(checkout)}`);
+        const r = await fetch(`${C.api}/order?id=${encodeURIComponent(id)}&t=${encodeURIComponent(tok)}`, { cache: 'no-store' });
         const j = await r.json();
-        if (j.status === 'paid') return done(j);
-      } catch (_) {}
-      if (tries < 30) setTimeout(poll, 2000); else show('late'); // about a minute
-    };
-    $('[data-thx-copy]').addEventListener('click', async (e) => {
-      try { await navigator.clipboard.writeText($('[data-thx-key]').textContent); e.currentTarget.textContent = 'Copied ✓'; } catch (_) {}
+        if (!j.ok) return problem('This link doesn’t open an order', 'Please use the link from your email, or write to us with your order number.', [contact]);
+        render(j);
+      } catch (_) { timer = setTimeout(load, 4000); }
+    }
+    $('[data-ord-copy]').addEventListener('click', async (e) => {
+      const b = e.currentTarget, k = $('[data-ord-keytext]').textContent;
+      try { await navigator.clipboard.writeText(k); } catch (_) { const r = document.createRange(); r.selectNodeContents($('[data-ord-keytext]')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      b.textContent = 'Copied ✓'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copy serial'; b.classList.remove('ok'); }, 1800);
     });
-    if (checkout) { show('wait'); poll(); } else show('late');
+    ord.querySelectorAll('[data-ord-win],[data-ord-mac]').forEach((a) => a.addEventListener('click', (e) => {
+      if (a.classList.contains('off')) { e.preventDefault(); return; }
+      const t = $('[data-ord-toast]'); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 5000);
+    }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && last === 'pending') load(); });
+    if (id && tok) load(); else problem('We couldn’t find this order', 'Please use the link from your email, or write to us with your order number.', [contact]);
   }
 
   /* ───── review ───── */

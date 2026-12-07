@@ -95,7 +95,8 @@ export function keyEmail(o, site) {
     p(`Hi ${first(o.name)}, thank you for bringing Withy home. Everything you need is right here.`, 'margin-top:8px'),
     product(o, site, 'Yours to keep · works on 2 computers'),
     keyBox(o.key),
-    button(o.downloadUrl, `Download ${esc(o.title)}`),
+    button(o.downloadUrl, `Download for Windows`),
+    o.pageUrl ? `<p style="margin:0 0 6px;text-align:center;font:13px ${SANS};color:${C.muted}">On a Mac, or want both? <a href="${esc(o.pageUrl)}" style="color:${C.berry};font-weight:600">Open your order page</a></p>` : '',
     `<div style="margin-top:22px;font:600 13px ${SANS};letter-spacing:.12em;text-transform:uppercase;color:${C.berry}">Getting started</div>`,
     steps([
       'Open the file you downloaded.',
@@ -106,7 +107,7 @@ export function keyEmail(o, site) {
     orderLine(o.id),
   ].join('');
   const html = frame({ preheader: `Your key and download for ${o.title} are inside.`, title: 'Your Withy is ready ✨', body, site, extras: divider + review(site, o.id) + divider + help(site) });
-  const text = `Hi ${o.name},\n\nThank you for bringing ${o.title} home.\n\nYour licence key:\n${o.key}\n\nDownload: ${o.downloadUrl}\n\n1. Open the file you downloaded.\n2. Paste your key when Withy asks for it.\n3. Enjoy. Your key works on 2 computers.\nIf Windows warns you the first time: More info > Run anyway.\n\nEnjoying Withy? Write a review: ${site}/en/review/?order=${o.id}\nNeed a hand? Just reply to this email.\nOrder ${o.id}${footText(site)}`;
+  const text = `Hi ${o.name},\n\nThank you for bringing ${o.title} home.\n\nYour licence key:\n${o.key}\n\nDownload for Windows: ${o.downloadUrl}${o.pageUrl ? `\nYour order page (Windows and Mac): ${o.pageUrl}` : ''}\n\n1. Open the file you downloaded.\n2. Paste your key when Withy asks for it.\n3. Enjoy. Your key works on 2 computers.\nIf Windows warns you the first time: More info > Run anyway.\n\nEnjoying Withy? Write a review: ${site}/en/review/?order=${o.id}\nNeed a hand? Just reply to this email.\nOrder ${o.id}${footText(site)}`;
   return { subject: `Your Withy key: ${o.title}`, html, text };
 }
 
@@ -135,12 +136,13 @@ export function receivedEmail(o, site, hours) {
     steps([
       '<b>Receipt received</b> ✓',
       `<b>We check the transfer by hand</b>, usually within ${esc(hours)}.`,
-      '<b>Your download arrives</b> in a second email, right after.',
+      '<b>Your serial arrives</b> by email, and appears on your order page.',
     ]),
+    o.pageUrl ? button(o.pageUrl, 'Open your order page') + `<p style="margin:0;text-align:center;font:13px ${SANS};color:${C.muted}">You can download the app there right now.</p>` : '',
     orderLine(o.id),
   ].join('');
   const html = frame({ preheader: `We got your receipt for ${o.title}. Your download follows soon.`, title: 'We got your transfer ✓', body, site, extras: divider + help(site) });
-  const text = `Hi ${o.name},\n\nThank you! We received your InstaPay receipt for ${o.title} (EGP ${o.amount}).\nWe check every transfer by hand, usually within ${hours}. Your download arrives in a second email right after.\n\nOrder ${o.id}${footText(site)}`;
+  const text = `Hi ${o.name},\n\nThank you! We received your InstaPay receipt for ${o.title} (EGP ${o.amount}).\nWe check every transfer by hand, usually within ${hours}. Your serial arrives in a second email right after.${o.pageUrl ? `\nYour order page (download the app now): ${o.pageUrl}` : ''}\n\nOrder ${o.id}${footText(site)}`;
   return { subject: `We got your transfer (${o.id})`, html, text };
 }
 

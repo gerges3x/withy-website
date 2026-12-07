@@ -28,8 +28,9 @@ SEO = {
     "en/privacy/index.html": ("Privacy Policy | Withy", "What Withy collects, why, and what the apps never touch."),
     "en/terms/index.html": ("Terms of Use | Withy", "The licence and the rules for buying and using Withy, Withy Pro and SnowBuddy."),
     "en/refunds/index.html": ("Refund Policy | Withy", "A full refund within 14 days, for any reason."),
+    "en/shipping/index.html": ("Shipping and Delivery Policy | Withy", "Withy is delivered online: your serial and download arrive right after you pay."),
     "en/credits/index.html": ("Credits | Withy", "The data, sounds, art and tools behind Withy."),
-    "en/thanks/index.html": ("Thank you | Withy", "Your Withy key and download."),
+    "en/thanks/index.html": ("Your order | Withy", "Your Withy serial and download."),
     "en/review/index.html": ("Write a review | Withy", "Tell us how Withy is treating you."),
     "en/updates/index.html": ("What’s new in Withy", "Release notes for Withy Christmas Edition, Withy Pro and SnowBuddy. Every update is free."),
     "en/demo/world/index.html": ("Withy desktop demo", "Play with snow, Santa, lights and frost on a little Christmas desktop, right in your browser."),
@@ -106,6 +107,11 @@ def write(rel, text):
         if "checkout" not in rel:
             text = add_join(text)
         text = text.replace('<a href="/en/credits/">Third-party notices</a>', '<a href="/en/updates/">What’s new</a> <a href="/en/credits/">Credits</a>')
+        text = text.replace('<li><a href="/en/refunds/">Refunds</a></li>', '<li><a href="/en/refunds/">Refunds</a></li> <li><a href="/en/shipping/">Delivery</a></li>', 1)
+        text = text.replace('<li><a href="/en/contact/">Contact</a></li>', '<li><a href="/en/about/">About</a></li> <li><a href="/en/contact/">Contact</a></li>', 1)
+        text = text.replace('<p class="rights">© 2026 Withy. All rights reserved.</p>',
+                            '<p class="rights">© 2026 Withy. Made and sold by <b>Gerges Magdy</b>, independent developer, Egypt · '
+                            '<a href="mailto:support@get-withy.app">support@get-withy.app</a></p>', 1)
         text = tag_prices(text)
         text = buy_to_pricing(rel, text)
         text = seo(rel, text)
@@ -491,7 +497,10 @@ CHECKOUT_MAIN = (
     '<p class="co-soon-note" data-co-soon hidden>Payments open very soon. <a href="/en/#join">Join the list</a> and we’ll email you the moment they do.</p>'
     '<p class="co-error" data-co-error role="alert" hidden></p>'
     '<button type="submit" class="btn btn-primary btn-lg co-go" data-co-go>Continue</button>'
-    '<p class="co-fine">One-time purchase. One key works on 2 computers, Windows or Mac. Your key and download link arrive by email.</p>'
+    '<p class="co-fine">One-time purchase. One serial works on 2 computers, Windows or Mac. After paying you get your serial and download '
+    'right away, and by email. Card payments are processed securely by Paymob.</p>'
+    '<p class="co-fine co-seller">Sold by <b>Gerges Magdy</b>, independent developer, Egypt · <a href="/en/terms/">Terms</a> · '
+    '<a href="/en/refunds/">Refunds</a> · <a href="/en/shipping/">Delivery</a> · <a href="/en/privacy/">Privacy</a></p>'
     '</form>'
     # 2 — InstaPay: send the money, then upload the receipt
     '<div class="checkout-form card co-ip" data-co-instapay hidden>'
@@ -554,7 +563,8 @@ CONTACT_MAIN = (
     '<aside class="checkout-summary card card-paper sp-side"> <h2 class="h3" style="color:var(--burgundy)">Or email us</h2>'
     '<a class="sp-mail" data-support-email href="mailto:support@get-withy.app">support@get-withy.app</a>'
     '<p style="margin:0;color:var(--ink-soft,#5B5560)">Lost your key? Write with the email you used to buy, and we\'ll send it again.</p>'
-    '<a href="/en/support/" style="color:var(--burgundy)">Install help and FAQ →</a> </aside>'
+    '<a href="/en/support/" style="color:var(--burgundy)">Install help and FAQ →</a>'
+    + legal_en.contact_block() + ' </aside>'
     '</div> </div> </section>'
     '<link rel="stylesheet" href="/withy-shop.css"><script src="/withy-config.js"></script><script src="/withy-support.js" defer></script>'
     '</main>'
@@ -596,26 +606,53 @@ def patch_rest():
                 t = re.sub(r'<main id="main">[\s\S]*?</main>', lambda m, h=html: h, t, count=1)
         if rel.endswith("contact/index.html"):
             t = re.sub(r'<main id="main">[\s\S]*?</main>', lambda m: CONTACT_MAIN, t, count=1)
+        if rel.endswith("about/index.html"):
+            t = sub1(t, '<div style="margin-top:32px"> <a class="btn btn-secondary btn-sm" href="/en/">',
+                     '<div class="about-maker"> <h2 class="h3">Who makes Withy</h2> <p>Withy is made and sold by <b>Gerges Magdy</b>, an independent '
+                     'developer in Egypt. Every app, every snowflake and every reply to your emails comes from the same small desk.</p>'
+                     + legal_en.contact_block() + ' </div> <div style="margin-top:32px"> <a class="btn btn-secondary btn-sm" href="/en/">', "about maker")
+            t = t.replace("</head>", '<link rel="stylesheet" href="/withy-shop.css"></head>', 1) if "withy-shop.css" not in t else t
         write(rel, t)
+        if rel == "en/terms/index.html":  # the delivery policy uses the same page frame
+            s = re.sub(r'<main id="main">[\s\S]*?</main>', lambda m: legal_en.SHIPPING, t, count=1)
+            (DIST / "en/shipping").mkdir(parents=True, exist_ok=True)
+            write("en/shipping/index.html", s)
 
 
+WIN_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M3 5.1 10.4 4v7.3H3zM11.4 3.9 21 2.5v8.8h-9.6zM3 12.3h7.4v7.3L3 18.5zM11.4 12.3H21v8.9l-9.6-1.4z"/></svg>'
+MAC_ICON = ('<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2-.1 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>')
 THANKS_MAIN = (
-    '<main id="main"> <section class="prose-band" style="padding-block:124px 84px"> <div class="wrap thx" data-thx>'
-    '<div class="checkout-form card thx-card">'
-    '<div data-thx-wait hidden> <div class="thx-spin" aria-hidden="true"></div> <h1 class="h2">Getting your key ready…</h1>'
-    '<p class="thx-sub">Your payment went through. This takes a few seconds.</p> </div>'
-    '<div data-thx-ready hidden> <div class="co-done-ic" aria-hidden="true">✓</div>'
-    '<h1 class="h2">Thank you! <span data-thx-title></span> is yours.</h1>'
-    '<p class="thx-sub" data-thx-auto>Your download starts in a moment.</p>'
-    '<div class="thx-key"><small>Your licence key</small><code data-thx-key></code><button type="button" class="co-copy" data-thx-copy>Copy key</button></div>'
-    '<a class="btn btn-primary btn-lg" data-thx-dl href="#">Download</a>'
-    '<ol class="thx-steps"><li>Open the file you downloaded.</li><li>Paste your key when Withy asks for it.</li><li>Enjoy. One key works on 2 computers.</li></ol>'
-    '<p class="co-fine">If Windows says it protected your PC: press <b>More info</b>, then <b>Run anyway</b>.<br>'
-    'We also emailed everything to <b data-thx-email></b>. Order <b data-thx-order></b>.</p> </div>'
-    '<div data-thx-late hidden> <div class="co-done-ic" aria-hidden="true">✓</div> <h1 class="h2">Thank you for your order!</h1>'
-    '<p class="thx-sub">Your key and download link are on their way to your email. If they are not there in a few minutes, '
-    'check your spam folder, or <a href="/en/contact/">write to us</a>.</p> </div>'
-    '</div> </div> </section>'
+    '<main id="main"> <section class="prose-band ord-band"> <div class="wrap">'
+    '<div class="checkout-form card ord" data-ord>'
+    # 1. waiting for the bank
+    '<div class="ord-state" data-ord-loading> <div class="ord-flake" aria-hidden="true"><span>❄</span></div>'
+    '<h1 class="h2">Confirming your payment<span class="ord-dots"><i>.</i><i>.</i><i>.</i></span></h1>'
+    '<p class="thx-sub">This takes a few seconds. Please keep this page open.</p>'
+    '<ol class="ord-progress" data-ord-progress><li>Payment</li><li>Your serial</li><li>Your download</li></ol> </div>'
+    # 2. the order: serial + downloads
+    '<div class="ord-state" data-ord-main hidden>'
+    '<div class="ord-head"><img data-ord-icon src="/img/icons/christmas-edition.png" width="76" height="76" alt="">'
+    '<div><span class="ord-chip" data-ord-chip></span><h1 class="h2" data-ord-title>Thank you!</h1><p class="thx-sub" data-ord-sub></p></div></div>'
+    '<div class="ord-key" data-ord-key hidden><small>Your serial number</small><code data-ord-keytext></code>'
+    '<button type="button" class="ord-copy" data-ord-copy>Copy serial</button></div>'
+    '<div class="ord-key ord-key-wait" data-ord-keywait hidden><div class="ord-lock" aria-hidden="true">🔒</div>'
+    '<b>Your serial appears here as soon as we confirm your transfer</b>'
+    '<small>Usually within <span data-ord-hours>a few hours</span>. We email it to you too, so you can close this page. '
+    'You can download the app now.</small><div class="ord-shimmer" aria-hidden="true"></div></div>'
+    '<div class="ord-dl"><a class="ord-btn" data-ord-win href="#">' + WIN_ICON + '<span><b>Download for Windows</b><small>Windows 10 and 11</small></span></a>'
+    '<a class="ord-btn" data-ord-mac href="#">' + MAC_ICON + '<span><b>Download for Mac</b><small data-ord-mac-sub>macOS</small></span></a></div>'
+    '<p class="ord-toast" data-ord-toast role="status" hidden>Your download is starting…</p>'
+    '<ol class="thx-steps"><li>Open the file you downloaded.</li><li>Paste your serial when Withy asks for it.</li>'
+    '<li>Enjoy. Your serial works on <b>2 computers</b>.</li></ol>'
+    '<p class="co-fine" data-ord-fine></p> </div>'
+    # 3. something went wrong
+    '<div class="ord-state" data-ord-problem hidden> <div class="ord-bad" aria-hidden="true">!</div>'
+    '<h1 class="h2" data-ord-ptitle></h1><p class="thx-sub" data-ord-ptext></p>'
+    '<div class="ord-actions" data-ord-pacts></div> </div>'
+    '</div>'
+    '<p class="ord-seller">Sold by <b>Gerges Magdy</b>, independent developer, Egypt · Card payments by Paymob · '
+    '<a href="/en/support/">Help</a> · <a href="/en/refunds/">Refunds</a></p>'
+    '</div> </section>'
     '<link rel="stylesheet" href="/withy-shop.css"><script src="/withy-config.js"></script><script src="/withy-pages.js" defer></script></main>'
 )
 
